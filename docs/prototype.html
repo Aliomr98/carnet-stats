@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carnet de stats — prototype</title>
+
+<!-- Polices du design system : Barlow Condensed (chiffres, titres) et Barlow (texte) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+
+<!-- Tailwind v4 en version navigateur (CDN play) : aucune installation, aucun build -->
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+
+<!-- Tokens du design system, les mêmes que dans le futur globals.css -->
+<style type="text/tailwindcss">
+  @theme {
+    --color-background: #111318;
+    --color-foreground: #E5E7EB;
+    --color-card: #1A1D24;
+    --color-primary: #FBBF24;
+    --color-primary-foreground: #111318;
+    --color-secondary: #23272F;
+    --color-muted: #23272F;
+    --color-muted-foreground: #A1A1AA;
+    --color-destructive: #F87171;
+    --color-border: #2E333D;
+    --color-input: #71717A;
+    --color-ring: #FBBF24;
+    --font-display: "Barlow Condensed", sans-serif;
+    --font-sans: "Barlow", sans-serif;
+  }
+  body { @apply bg-background text-foreground font-sans text-base; }
+  /* En Tailwind v4, une classe réutilisée par @apply se déclare avec @utility */
+  /* Contour de focus clavier jaune, jamais supprimé */
+  @utility focusable { @apply outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background; }
+  /* Boutons : 44 px de haut minimum */
+  @utility btn { @apply focusable inline-flex h-11 items-center justify-center gap-2 rounded-[4px] px-4 font-medium transition-colors duration-150 cursor-pointer; }
+  @utility btn-primary { @apply btn bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-60; }
+  @utility btn-secondary { @apply btn bg-secondary text-foreground hover:bg-secondary/70; }
+  @utility btn-ghost { @apply btn text-foreground hover:bg-muted; }
+  /* Champs : label visible au-dessus, bordure #71717A, 44 px de haut, texte 16 px */
+  @utility field-label { @apply mb-2 block text-sm font-medium text-muted-foreground; }
+  @utility field { @apply focusable h-11 w-full rounded-[4px] border border-input bg-background px-3 text-base text-foreground; }
+  @utility field-num { @apply field text-right font-display text-lg font-semibold tabular-nums; }
+  @utility field-error { @apply mt-1 text-sm text-destructive; }
+  @utility card { @apply rounded-[6px] border border-border bg-card p-4; }
+  @utility badge { @apply inline-flex items-center rounded-[4px] bg-secondary px-2 py-0.5 text-sm font-medium text-foreground; }
+  @utility page-title { @apply font-display text-3xl font-semibold uppercase tracking-wide; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- ============================================================
+     Barre de bascule de rôle : outil de test, n'existe PAS dans l'app
+     ============================================================ -->
+<div class="sticky top-0 z-20 border-b-2 border-dashed border-primary bg-black px-4 py-2">
+  <div class="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2">
+    <p class="text-sm text-muted-foreground">Prototype — barre de test</p>
+    <div class="flex gap-2" role="group" aria-label="Rôle simulé">
+      <button type="button" class="btn-secondary role-btn" data-role="coach" aria-pressed="true">Vue coach</button>
+      <button type="button" class="btn-secondary role-btn" data-role="player" aria-pressed="false">Vue joueur</button>
+    </div>
+  </div>
+</div>
+
+<!-- En-tête de l'app avec la barre de navigation (masquée sur l'écran de connexion) -->
+<header id="app-header" class="border-b border-border" hidden>
+  <div class="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2 px-4 py-2">
+    <p class="font-display text-xl font-bold uppercase tracking-wide text-primary">Carnet de stats</p>
+    <nav id="nav" class="flex gap-2" aria-label="Navigation principale"></nav>
+  </div>
+</header>
+
+<main class="mx-auto max-w-3xl px-4 pb-12 pt-6">
+
+  <!-- 1. Connexion — /login -->
+  <section data-screen="login" hidden>
+    <div class="mx-auto max-w-sm pt-8">
+      <h1 class="font-display text-5xl font-bold uppercase leading-none text-primary">Carnet<br>de stats</h1>
+      <p class="mt-3 text-muted-foreground">Connecte-toi pour accéder à tes stats.</p>
+      <form id="login-form" class="mt-8 space-y-6" novalidate>
+        <div>
+          <label class="field-label" for="login-email">Email</label>
+          <input class="field" id="login-email" type="email" autocomplete="email">
+        </div>
+        <div>
+          <label class="field-label" for="login-password">Mot de passe</label>
+          <input class="field" id="login-password" type="password" autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn-primary w-full">Se connecter</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 2. Liste des matchs — /matchs -->
+  <section data-screen="matchs" hidden>
+    <div class="mb-8 flex items-center justify-between gap-4">
+      <h1 class="page-title">Matchs</h1>
+      <button type="button" id="btn-new-match" class="btn-primary" data-go="nouveau">Nouveau match</button>
+    </div>
+    <ul id="match-list" class="space-y-3"></ul>
+  </section>
+
+  <!-- 3. Nouveau match — /matchs/nouveau -->
+  <section data-screen="nouveau" hidden>
+    <button type="button" class="btn-ghost -ml-4 mb-4" data-go="matchs">← Matchs</button>
+    <h1 class="page-title mb-8">Nouveau match</h1>
+    <form id="new-match-form" class="max-w-sm space-y-6" novalidate>
+      <div>
+        <label class="field-label" for="nm-date">Date</label>
+        <input class="field" id="nm-date" type="date" aria-describedby="nm-date-err">
+        <p id="nm-date-err" class="field-error" hidden>Indique la date du match.</p>
+      </div>
+      <div>
+        <label class="field-label" for="nm-opponent">Adversaire</label>
+        <input class="field" id="nm-opponent" type="text" aria-describedby="nm-opponent-err">
+        <p id="nm-opponent-err" class="field-error" hidden>Indique le nom de l'adversaire.</p>
+      </div>
+      <div class="flex gap-2">
+        <button type="submit" class="btn-primary">Enregistrer</button>
+        <button type="button" class="btn-secondary" data-go="matchs">Annuler</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- 4. Détail d'un match — /matchs/[id] -->
+  <section data-screen="match" hidden>
+    <button type="button" class="btn-ghost -ml-4 mb-4" data-go="matchs">← Matchs</button>
+    <div id="match-content"></div>
+  </section>
+
+  <!-- 5. Équipe — /equipe -->
+  <section data-screen="equipe" hidden>
+    <h1 class="page-title mb-8">Équipe</h1>
+    <ul id="team-list" class="space-y-3"></ul>
+  </section>
+
+  <!-- 6. Fiche d'un joueur — /joueurs/[id] -->
+  <section data-screen="joueur" hidden>
+    <button type="button" class="btn-ghost -ml-4 mb-4" data-go="equipe">← Équipe</button>
+    <div id="player-content"></div>
+  </section>
+
+  <!-- 7. Mes stats — /mes-stats -->
+  <section data-screen="mes-stats" hidden>
+    <div id="my-content"></div>
+  </section>
+
+</main>
+
+<script>
+// ============================================================
+// Données fictives, en mémoire seulement : rien n'est sauvegardé.
+// Recharger la page remet tout à zéro.
+// ============================================================
+
+// Les 8 joueurs (dans l'app : la table profiles, role = 'player')
+const players = [
+  { id: 1, firstname: "Hugo",    lastname: "Martin" },
+  { id: 2, firstname: "Yanis",   lastname: "Benali" },
+  { id: 3, firstname: "Théo",    lastname: "Lefèvre" },
+  { id: 4, firstname: "Mamadou", lastname: "Diallo" },
+  { id: 5, firstname: "Lucas",   lastname: "Moreau" },
+  { id: 6, firstname: "Kevin",   lastname: "Nguyen" },
+  { id: 7, firstname: "Antoine", lastname: "Girard" },
+  { id: 8, firstname: "Rayan",   lastname: "Haddad" },
+];
+
+// Les 5 matchs (dans l'app : la table matchs)
+const matchs = [
+  { id: 1, played_on: "2026-10-04", opponent: "BC Montreuil" },
+  { id: 2, played_on: "2026-10-11", opponent: "ES Vitry" },
+  { id: 3, played_on: "2026-10-18", opponent: "Saint-Denis Basket" },
+  { id: 4, played_on: "2026-11-08", opponent: "Créteil Basket" },
+  { id: 5, played_on: "2026-11-15", opponent: "AS Bondy" },
+];
+
+// Les lignes de stats (dans l'app : la table stats).
+// Pas de ligne = le joueur n'a pas joué. Une ligne à 0 = il a joué sans marquer.
+const stats = [
+  // Match 1 : Rayan absent
+  [1,1,14,3,4],[2,1,11,5,2],[3,1,8,2,6],[4,1,12,9,1],[5,1,6,4,1],[6,1,4,2,3],[7,1,7,6,0],
+  // Match 2 : Kevin absent
+  [1,2,18,4,3],[2,2,9,6,1],[3,2,10,1,7],[4,2,8,11,0],[5,2,5,3,2],[7,2,4,5,1],[8,2,2,1,0],
+  // Match 3 : toute l'équipe, Rayan joue sans marquer
+  [1,3,9,2,5],[2,3,15,4,2],[3,3,6,3,4],[4,3,14,10,2],[5,3,8,5,1],[6,3,7,1,2],[7,3,3,4,0],[8,3,0,0,0],
+  // Match 4 : Antoine absent
+  [1,4,21,5,2],[2,4,7,3,3],[3,4,12,2,8],[4,4,10,12,1],[5,4,4,6,0],[6,4,6,2,4],[8,4,5,2,1],
+  // Match 5 : toute l'équipe
+  [1,5,12,3,6],[2,5,13,7,1],[3,5,7,2,5],[4,5,16,8,2],[5,5,9,4,2],[6,5,3,1,1],[7,5,0,1,0],[8,5,4,3,0],
+].map(([player_id, match_id, points, rebounds, assists]) => ({ player_id, match_id, points, rebounds, assists }));
+
+// Le joueur connecté en « Vue joueur »
+const ME = 1;
+
+// État du prototype
+const state = { role: "coach", loggedIn: false, screen: "login", matchId: null, playerId: null };
+
+// ============================================================
+// Petits outils
+// ============================================================
+const $ = (sel) => document.querySelector(sel);
+
+// Échappe le texte saisi avant de l'insérer dans le HTML
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const fullName = (p) => `${p.firstname} ${p.lastname}`;
+const playerById = (id) => players.find((p) => p.id === id);
+const matchById = (id) => matchs.find((m) => m.id === id);
+const sortedPlayers = () => [...players].sort((a, b) => a.lastname.localeCompare(b.lastname, "fr"));
+const sortedMatchs = () => [...matchs].sort((a, b) => b.played_on.localeCompare(a.played_on));
+
+// Date lisible : « sam. 15 nov. 2026 »
+const fmtDate = (d) => new Date(d + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+// Moyenne avec une décimale, virgule française
+const fmtAvg = (n) => n.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+// Totaux et moyennes calculés à l'affichage, jamais stockés (comme SUM / AVG en SQL)
+function summary(playerId) {
+  const rows = stats.filter((s) => s.player_id === playerId);
+  const n = rows.length;
+  const sum = (k) => rows.reduce((t, r) => t + r[k], 0);
+  const tot = { points: sum("points"), rebounds: sum("rebounds"), assists: sum("assists") };
+  const avg = (k) => (n ? tot[k] / n : 0);
+  return { rows, n, tot, avg };
+}
+
+// ============================================================
+// Composants réutilisés
+// ============================================================
+
+// Tuile de stat : label, gros chiffre jaune, moyenne en dessous
+function tile(label, value, sub) {
+  return `<div class="rounded-[6px] bg-card p-4">
+    <p class="text-sm font-medium uppercase tracking-wide text-muted-foreground">${label}</p>
+    <p class="mt-1 font-display text-5xl font-bold leading-none text-primary tabular-nums">${value}</p>
+    ${sub ? `<p class="mt-2 text-sm text-muted-foreground tabular-nums">${sub}</p>` : ""}
+  </div>`;
+}
+
+// Fiche d'un joueur : le même composant sert à /joueurs/[id] et à /mes-stats
+function playerSheet(playerId, title) {
+  const p = playerById(playerId);
+  const { rows, n, tot, avg } = summary(playerId);
+  const detail = rows
+    .map((r) => ({ ...r, m: matchById(r.match_id) }))
+    .sort((a, b) => b.m.played_on.localeCompare(a.m.played_on));
+
+  const table = n
+    ? `<table class="w-full text-left">
+        <thead class="bg-muted text-sm font-medium uppercase tracking-wide text-muted-foreground">
+          <tr><th class="px-3 py-3">Match</th><th class="px-3 py-3 text-right">Pts</th><th class="px-3 py-3 text-right">Reb</th><th class="px-3 py-3 text-right">Pd</th></tr>
+        </thead>
+        <tbody>
+          ${detail.map((r) => `<tr class="border-t border-border">
+            <td class="px-3 py-3"><span class="block">${esc(r.m.opponent)}</span><span class="text-sm text-muted-foreground">${fmtDate(r.m.played_on)}</span></td>
+            <td class="px-3 py-3 text-right font-display text-lg font-semibold tabular-nums">${r.points}</td>
+            <td class="px-3 py-3 text-right font-display text-lg font-semibold tabular-nums">${r.rebounds}</td>
+            <td class="px-3 py-3 text-right font-display text-lg font-semibold tabular-nums">${r.assists}</td>
+          </tr>`).join("")}
+        </tbody>
+      </table>`
+    : `<p class="p-4 text-muted-foreground">Aucun match joué pour l'instant.</p>`;
+
+  return `
+    <h1 class="page-title">${title ?? esc(fullName(p))}</h1>
+    <p class="mt-2 mb-6 text-muted-foreground"><span class="font-display text-xl font-semibold text-foreground tabular-nums">${n}</span> match${n > 1 ? "s" : ""} joué${n > 1 ? "s" : ""}</p>
+    <div class="grid grid-cols-3 gap-2">
+      ${tile("Points", tot.points, `${fmtAvg(avg("points"))} / match`)}
+      ${tile("Rebonds", tot.rebounds, `${fmtAvg(avg("rebounds"))} / match`)}
+      ${tile("Passes", tot.assists, `${fmtAvg(avg("assists"))} / match`)}
+    </div>
+    <h2 class="mt-8 mb-3 font-display text-xl font-semibold uppercase tracking-wide">Match par match</h2>
+    <div class="overflow-x-auto rounded-[6px] border border-border bg-card">${table}</div>`;
+}
+
+// ============================================================
+// Rendu de chaque écran
+// ============================================================
+
+function renderNav() {
+  // La barre de navigation dépend du rôle (docs/ecrans.md)
+  const links = state.role === "coach"
+    ? [["matchs", "Matchs"], ["equipe", "Équipe"]]
+    : [["matchs", "Matchs"], ["mes-stats", "Mes stats"]];
+  const active = state.screen === "match" || state.screen === "nouveau" ? "matchs" : state.screen === "joueur" ? "equipe" : state.screen;
+  $("#nav").innerHTML =
+    links.map(([s, label]) => `<button type="button" class="btn-ghost ${active === s ? "text-primary" : ""}" data-go="${s}" ${active === s ? 'aria-current="page"' : ""}>${label}</button>`).join("") +
+    `<button type="button" class="btn-ghost text-muted-foreground" data-action="logout">Déconnexion</button>`;
+}
+
+function renderMatchs() {
+  // Le bouton Nouveau match n'est visible que pour le coach
+  $("#btn-new-match").hidden = state.role !== "coach";
+  $("#match-list").innerHTML = sortedMatchs().map((m) => `<li>
+    <button type="button" class="card focusable flex min-h-11 w-full items-center justify-between gap-4 text-left hover:border-input" data-go="match" data-id="${m.id}">
+      <span>
+        <span class="block text-sm text-muted-foreground">${fmtDate(m.played_on)}</span>
+        <span class="block font-display text-xl font-semibold">vs ${esc(m.opponent)}</span>
+      </span>
+      <span aria-hidden="true" class="text-muted-foreground">›</span>
+    </button>
+  </li>`).join("");
+}
+
+function renderMatch() {
+  const m = matchById(state.matchId);
+  const head = `<p class="text-muted-foreground">${fmtDate(m.played_on)}</p>
+    <h1 class="page-title mb-6">vs ${esc(m.opponent)}</h1>`;
+
+  // Vue joueur : uniquement sa propre ligne, en consultation
+  if (state.role === "player") {
+    const row = stats.find((s) => s.match_id === m.id && s.player_id === ME);
+    $("#match-content").innerHTML = head + `
+      <h2 class="mb-3 font-display text-xl font-semibold">${esc(fullName(playerById(ME)))}</h2>
+      ${row
+        ? `<div class="grid grid-cols-3 gap-2">${tile("Points", row.points)}${tile("Rebonds", row.rebounds)}${tile("Passes", row.assists)}</div>`
+        : `<span class="badge">Pas joué</span>`}`;
+    return;
+  }
+
+  // Vue coach : une carte par joueur, trois champs chacune
+  const cards = sortedPlayers().map((p) => {
+    const row = stats.find((s) => s.match_id === m.id && s.player_id === p.id);
+    const field = (key, label) => `<div>
+      <label class="field-label" for="f-${p.id}-${key}">${label}</label>
+      <input class="field-num" id="f-${p.id}-${key}" type="number" inputmode="numeric" min="0" step="1" value="${row ? row[key] : ""}" aria-describedby="e-${p.id}-${key}">
+      <p id="e-${p.id}-${key}" class="field-error" hidden>Nombre entier, 0 ou plus.</p>
+    </div>`;
+    return `<fieldset class="card">
+      <legend class="sr-only">${esc(fullName(p))}</legend>
+      <div class="mb-3 flex items-center justify-between gap-2">
+        <p class="font-display text-xl font-semibold" aria-hidden="true">${esc(fullName(p))}</p>
+        ${row ? "" : `<span class="badge">Pas joué</span>`}
+      </div>
+      <div class="grid grid-cols-3 gap-3">${field("points", "Points")}${field("rebounds", "Rebonds")}${field("assists", "Passes")}</div>
+    </fieldset>`;
+  }).join("");
+
+  $("#match-content").innerHTML = head + `
+    <p class="mb-4 text-sm text-muted-foreground">Laisse les trois champs vides si le joueur n'a pas joué.</p>
+    <form id="stats-form" class="space-y-3" novalidate>
+      ${cards}
+      <div class="sticky bottom-0 -mx-4 flex items-center gap-4 border-t border-border bg-background px-4 py-3">
+        <button type="submit" id="btn-save-stats" class="btn-primary">Enregistrer</button>
+        <p id="save-msg" class="text-sm text-muted-foreground" role="status" aria-live="polite"></p>
+      </div>
+    </form>`;
+}
+
+function renderEquipe() {
+  $("#team-list").innerHTML = sortedPlayers().map((p) => `<li>
+    <button type="button" class="card focusable flex min-h-11 w-full items-center justify-between gap-4 text-left hover:border-input" data-go="joueur" data-id="${p.id}">
+      <span class="font-display text-xl font-semibold">${esc(fullName(p))}</span>
+      <span aria-hidden="true" class="text-muted-foreground">›</span>
+    </button>
+  </li>`).join("");
+}
+
+// ============================================================
+// Navigation : chaque écran est une section affichée ou masquée
+// ============================================================
+// mode = "push"    : nouvelle entrée dans l'historique (clic normal)
+// mode = "replace" : remplace l'entrée actuelle (bascule de rôle, chargement)
+// mode = "none"    : ne touche pas à l'historique (bouton retour du téléphone)
+function go(screen, id, mode = "push") {
+  // Saisie non enregistrée : on demande avant de quitter
+  if (!confirmLeave()) {
+    // Le bouton retour a déjà reculé dans l'historique : on remet l'écran actuel
+    if (mode === "none") history.pushState(currentEntry(), "", "#" + state.screen);
+    return;
+  }
+
+  // Visiteur non connecté : renvoyé vers la connexion
+  if (!state.loggedIn) screen = "login";
+  // Connecté qui revient sur /login : renvoyé vers les matchs
+  else if (screen === "login") screen = "matchs";
+  // Joueur sur un écran réservé au coach : renvoyé vers les matchs
+  if (state.loggedIn && state.role === "player" && ["equipe", "joueur", "nouveau"].includes(screen)) screen = "matchs";
+  // Mes stats n'existe que pour un joueur
+  if (state.loggedIn && state.role === "coach" && screen === "mes-stats") screen = "matchs";
+
+  if (screen === "match" && id) state.matchId = Number(id);
+  if (screen === "joueur" && id) state.playerId = Number(id);
+  state.screen = screen;
+
+  // Affiche la bonne section, masque les autres
+  document.querySelectorAll("[data-screen]").forEach((s) => (s.hidden = s.dataset.screen !== screen));
+  $("#app-header").hidden = screen === "login";
+
+  if (screen !== "login") renderNav();
+  if (screen === "matchs") renderMatchs();
+  if (screen === "nouveau") resetNewMatchForm();
+  if (screen === "match") renderMatch();
+  if (screen === "equipe") renderEquipe();
+  if (screen === "joueur") $("#player-content").innerHTML = playerSheet(state.playerId);
+  if (screen === "mes-stats") $("#my-content").innerHTML = playerSheet(ME, "Mes stats");
+
+  // Historique du navigateur : le bouton retour du téléphone revient à l'écran précédent
+  if (mode === "push") history.pushState(currentEntry(), "", "#" + screen);
+  if (mode === "replace") history.replaceState(currentEntry(), "", "#" + screen);
+
+  window.scrollTo(0, 0);
+}
+
+// L'écran affiché, tel qu'on le range dans l'historique
+function currentEntry() {
+  const id = state.screen === "match" ? state.matchId : state.screen === "joueur" ? state.playerId : null;
+  return { screen: state.screen, id };
+}
+
+// Bouton ou geste « retour » : on réaffiche l'écran rangé dans l'historique
+window.addEventListener("popstate", (e) => {
+  const entry = e.state || { screen: "login", id: null };
+  go(entry.screen, entry.id, "none");
+});
+
+// ============================================================
+// Saisie non enregistrée
+// ============================================================
+let dirty = false; // true dès qu'un champ de stats est modifié sans être enregistré
+
+document.addEventListener("input", (e) => {
+  if (e.target.closest("#stats-form")) dirty = true;
+});
+
+// Renvoie true si on peut quitter l'écran
+function confirmLeave() {
+  if (!dirty) return true;
+  const ok = confirm("Les stats saisies ne sont pas enregistrées. Quitter quand même ?");
+  if (ok) dirty = false;
+  return ok;
+}
+
+// Fermeture ou rechargement de la page : avertissement du navigateur
+window.addEventListener("beforeunload", (e) => {
+  if (dirty) e.preventDefault();
+});
+
+// Un seul écouteur pour tous les liens et boutons de navigation
+document.addEventListener("click", (e) => {
+  const link = e.target.closest("[data-go]");
+  if (link) return go(link.dataset.go, link.dataset.id);
+  if (e.target.closest('[data-action="logout"]')) {
+    if (!confirmLeave()) return;
+    state.loggedIn = false;
+    go("login");
+  }
+});
+
+// Bascule Vue coach / Vue joueur (outil de test)
+document.querySelectorAll(".role-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    state.role = btn.dataset.role;
+    document.querySelectorAll(".role-btn").forEach((b) => {
+      const on = b === btn;
+      b.setAttribute("aria-pressed", on);
+      b.classList.toggle("!bg-primary", on);
+      b.classList.toggle("!text-primary-foreground", on);
+    });
+    // On réapplique les règles d'accès à l'écran en cours, sans nouvelle entrée d'historique
+    go(state.screen, state.screen === "match" ? state.matchId : state.playerId, "replace");
+  });
+});
+
+// Connexion simulée : aucun contrôle, aucun appel réseau
+$("#login-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  state.loggedIn = true;
+  go("matchs");
+});
+
+// Nouveau match : ajouté en mémoire, puis ouverture de son détail
+function resetNewMatchForm() {
+  $("#new-match-form").reset();
+  $("#nm-date-err").hidden = true;
+  $("#nm-opponent-err").hidden = true;
+}
+$("#new-match-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const date = $("#nm-date").value;
+  const opponent = $("#nm-opponent").value.trim();
+  $("#nm-date-err").hidden = !!date;
+  $("#nm-opponent-err").hidden = !!opponent;
+  $("#nm-date").setAttribute("aria-invalid", !date);
+  $("#nm-opponent").setAttribute("aria-invalid", !opponent);
+  if (!date || !opponent) return;
+  const id = Math.max(...matchs.map((m) => m.id)) + 1;
+  matchs.push({ id, played_on: date, opponent });
+  go("match", id);
+});
+
+// Saisie des stats : validation sous chaque champ, puis mise à jour en mémoire
+document.addEventListener("submit", (e) => {
+  if (e.target.id !== "stats-form") return;
+  e.preventDefault();
+  let ok = true;
+  const values = {};
+  for (const p of players) {
+    values[p.id] = {};
+    for (const key of ["points", "rebounds", "assists"]) {
+      const input = $(`#f-${p.id}-${key}`);
+      const raw = input.value.trim();
+      const valid = raw === "" || /^\d+$/.test(raw);
+      $(`#e-${p.id}-${key}`).hidden = valid;
+      input.setAttribute("aria-invalid", !valid);
+      if (!valid) ok = false;
+      values[p.id][key] = raw;
+    }
+  }
+  if (!ok) {
+    $("#save-msg").textContent = "Corrige les champs en rouge.";
+    return;
+  }
+
+  // État « Enregistrement… » pour éviter le double envoi
+  const btn = $("#btn-save-stats");
+  btn.disabled = true;
+  btn.textContent = "Enregistrement…";
+  setTimeout(() => {
+    for (const p of players) {
+      const v = values[p.id];
+      const i = stats.findIndex((s) => s.match_id === state.matchId && s.player_id === p.id);
+      // Trois champs vides = pas joué = pas de ligne
+      if (v.points === "" && v.rebounds === "" && v.assists === "") {
+        if (i !== -1) stats.splice(i, 1);
+        continue;
+      }
+      // Un champ vide parmi d'autres remplis compte pour 0
+      const row = { player_id: p.id, match_id: state.matchId, points: +v.points || 0, rebounds: +v.rebounds || 0, assists: +v.assists || 0 };
+      if (i === -1) stats.push(row); else stats[i] = row;
+    }
+    dirty = false;
+    renderMatch();
+    $("#save-msg").textContent = "Stats enregistrées.";
+  }, 400);
+});
+
+// Au chargement : bouton « Vue coach » actif, écran de connexion
+document.querySelector('.role-btn[data-role="coach"]').classList.add("!bg-primary", "!text-primary-foreground");
+go("login", null, "replace");
+</script>
+</body>
+</html>

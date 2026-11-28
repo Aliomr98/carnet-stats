@@ -1,0 +1,80 @@
+# Écrans — Carnet de stats
+
+## Les écrans
+
+### Connexion — /login
+On y voit : un champ email, un champ mot de passe, un bouton Se connecter.
+On peut y faire : se connecter. Seul écran accessible sans compte.
+
+### Liste des matchs — /matchs
+Page d'accueil après connexion.
+On y voit : les matchs de l'équipe, du plus récent au plus ancien, avec leur
+date et leur adversaire.
+On peut y faire : ouvrir un match. Le coach voit en plus un bouton
+Nouveau match.
+
+### Nouveau match — /matchs/nouveau
+On y voit : un champ date, un champ adversaire, un bouton Enregistrer.
+On peut y faire : créer un match. Réservé au coach.
+
+### Détail d'un match — /matchs/[id]
+On y voit : la date et l'adversaire, puis la liste des joueurs de l'équipe
+avec, pour chacun, ses points, rebonds et passes sur ce match.
+On peut y faire : pour le coach, saisir ou corriger les stats de chaque
+joueur et enregistrer. Pour le joueur, consulter uniquement sa propre ligne.
+
+### Équipe — /equipe
+On y voit : la liste des joueurs, prénom et nom.
+On peut y faire : ouvrir la fiche d'un joueur. Réservé au coach.
+
+### Fiche d'un joueur — /joueurs/[id]
+On y voit : le nom du joueur, le nombre de matchs joués, ses totaux et ses
+moyennes de points, rebonds et passes, puis le détail match par match.
+On peut y faire : rien, écran de consultation. Réservé au coach.
+
+### Mes stats — /mes-stats
+Même contenu que la fiche d'un joueur, pour la personne connectée.
+On y voit : son nombre de matchs joués, ses totaux, ses moyennes, et le
+détail match par match.
+On peut y faire : rien, écran de consultation.
+
+## Les parcours
+
+### Le coach saisit les stats après un match
+Connexion → liste des matchs → Nouveau match → saisie de la date et de
+l'adversaire → enregistrement → détail du match → saisie des stats de chaque
+joueur → enregistrement.
+
+### Le coach suit la progression d'un joueur
+Connexion → liste des matchs → Équipe → clic sur un joueur → fiche du joueur
+avec ses totaux, ses moyennes et le détail match par match.
+
+### Le joueur consulte ses stats
+Connexion → Mes stats → ses totaux, ses moyennes et le détail match par match.
+
+## Navigation et accès
+
+La barre de navigation dépend du rôle :
+- coach : Matchs, Équipe, Déconnexion
+- joueur : Matchs, Mes stats, Déconnexion
+
+Un visiteur non connecté qui ouvre n'importe quelle page est renvoyé vers
+/login.
+Un joueur qui tente d'ouvrir /equipe, /joueurs/[id] ou /matchs/nouveau est
+renvoyé vers /matchs.
+Ces redirections ne remplacent pas la RLS : elles rendent l'app agréable,
+la base reste le vrai rempart.
+
+## Ce qu'on ne fait pas dans les écrans
+- Pas de page d'inscription : les comptes sont créés à la main dans Supabase.
+  L'équipe est un groupe fermé, personne ne s'inscrit tout seul.
+- Pas de mot de passe oublié.
+- Pas d'écran pour ajouter un joueur à l'équipe : un joueur existe dès que
+  son compte est créé.
+
+## Notes
+- Les totaux et les moyennes ne sont jamais stockés : ils sont calculés à
+  l'affichage à partir des lignes de la table stats.
+- La fiche d'un joueur et l'écran Mes stats affichent la même chose : le même
+  composant sera réutilisé.
+- Les droits d'accès à chaque écran sont décrits dans docs/securite.md.
