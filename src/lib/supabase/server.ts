@@ -1,11 +1,16 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 
 // Client Supabase pour le serveur (Server Components et Server Actions).
 // À recréer à chaque requête : il dépend des cookies de l'utilisateur.
 export async function createClient() {
   // cookies() est asynchrone depuis Next.js 15
   const cookieStore = await cookies();
+  // Supabase lit l'heure courante pour savoir si la session a expiré.
+  // connection() réserve ce code à une vraie requête : sans lui, Next.js
+  // (cacheComponents) signale une erreur pendant le pré-rendu de la page.
+  await connection();
 
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
