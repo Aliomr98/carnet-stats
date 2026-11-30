@@ -7,6 +7,8 @@ import { NextResponse, type NextRequest } from "next/server";
 export async function proxy(request: NextRequest) {
   // Réponse par défaut : on laisse passer la requête
   let response = NextResponse.next({ request });
+  // En-têtes anti-cache de Supabase, à reporter aussi sur une redirection
+  let enTetesSession: Record<string, string> = {};
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -29,6 +31,7 @@ export async function proxy(request: NextRequest) {
           );
           // En-têtes anti-cache fournis par Supabase : une réponse qui pose
           // un cookie de session ne doit jamais être servie à quelqu'un d'autre
+          enTetesSession = headers;
           Object.entries(headers).forEach(([key, value]) =>
             response.headers.set(key, value),
           );
@@ -47,6 +50,27 @@ export async function proxy(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);
+  }
+
+  // Déjà connecté et qui ouvre /login : direction la liste des matchs.
+  // GET seulement, pour laisser passer l'envoi du formulaire (POST).
+  if (
+    connecte &&
+    request.method === "GET" &&
+    request.nextUrl.pathname === "/login"
+  ) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/matchs";
+    const redirection = NextResponse.redirect(url);
+    // Nouvelle réponse : sans ce report, une session rafraîchie à l'instant
+    // serait perdue et la personne finirait déconnectée
+    response.cookies
+      .getAll()
+      .forEach((cookie) => redirection.cookies.set(cookie));
+    Object.entries(enTetesSession).forEach(([key, value]) =>
+      redirection.headers.set(key, value),
+    );
+    return redirection;
   }
 
   return response;
