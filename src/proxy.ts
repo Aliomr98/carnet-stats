@@ -1,0 +1,61 @@
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+
+// Proxy (ancien « middleware », renommé dans Next.js 16) : s'exécute avant
+// chaque page. Il rafraîchit la session Supabase et renvoie vers /login
+// tout visiteur non connecté. C'est du confort : la RLS reste le rempart.
+export async function proxy(request: NextRequest) {
+  // Réponse par défaut : on laisse passer la requête
+  let response = NextResponse.next({ request });
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        // La session est lue dans les cookies de la requête
+        getAll() {
+          return request.cookies.getAll();
+        },
+        // Session rafraîchie : on met les nouveaux cookies sur la requête
+        // (pour les pages rendues ensuite) et sur la réponse (pour le navigateur)
+        setAll(cookiesToSet, headers) {
+          cookiesToSet.forEach(({ name, value }) =>
+            request.cookies.set(name, value),
+          );
+          response = NextResponse.next({ request });
+          cookiesToSet.forEach(({ name, value, options }) =>
+            response.cookies.set(name, value, options),
+          );
+          // En-têtes anti-cache fournis par Supabase : une réponse qui pose
+          // un cookie de session ne doit jamais être servie à quelqu'un d'autre
+          Object.entries(headers).forEach(([key, value]) =>
+            response.headers.set(key, value),
+          );
+        },
+      },
+    },
+  );
+
+  // Vérifie le jeton de session et le rafraîchit si besoin.
+  // getClaims() vérifie la signature du jeton, contrairement à getSession().
+  const { data } = await supabase.auth.getClaims();
+  const connecte = data?.claims != null;
+
+  // Visiteur non connecté qui demande autre chose que /login : redirection
+  if (!connecte && request.nextUrl.pathname !== "/login") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    return NextResponse.redirect(url);
+  }
+
+  return response;
+}
+
+// Le proxy ne tourne pas sur les fichiers statiques ni sur les images,
+// sinon la page /login elle-même ne pourrait pas charger son CSS
+export const config = {
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+  ],
+};
