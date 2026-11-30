@@ -17,7 +17,9 @@ pouvoir expliquer chaque ligne de code et chaque requête SQL.
 - shadcn/ui. Utilise les composants existants avant d'en créer, installe-les
   via `npx shadcn@latest add <component>`
 - Icônes : lucide-react
-- Formulaires : react-hook-form + zod
+- Formulaires : zod pour la validation, toujours côté serveur.
+  react-hook-form pour les formulaires à plusieurs champs ; useActionState
+  suffit pour les formulaires simples.
 - Données : Supabase via @supabase/ssr
 - Écritures : Server Actions
 
