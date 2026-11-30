@@ -1,0 +1,58 @@
+# Sécurité — Carnet de stats
+
+## Rôles
+
+- **coach** : lit et écrit tout. Il est promu à la main dans Supabase, aucun
+  écran de l'app ne permet de le devenir.
+- **player** : lit les matchs et les profils de l'équipe, et uniquement ses
+  propres lignes de stats. C'est le rôle par défaut de tout nouveau compte.
+- **visiteur non connecté** : aucun accès à aucune donnée.
+
+## Règles d'accès
+
+| Table | Lire | Créer | Modifier | Supprimer |
+|---|---|---|---|---|
+| profiles | tout utilisateur connecté | personne | coach | personne |
+| matchs | tout utilisateur connecté | coach | coach | coach |
+| stats | coach : toutes les lignes / joueur : ses lignes uniquement | coach | coach | coach |
+
+Les comptes ne se créent pas depuis l'app : ils sont créés à la main dans
+Supabase, et le trigger `handle_new_user` crée la ligne `profiles`
+correspondante.
+
+## Où ces règles sont appliquées
+
+Dans la base, par la RLS. Chaque table a `enable row level security` et des
+policies explicites, une par table et par action. La fonction
+`public.is_coach()` est en `security definer` pour éviter la récursion
+infinie : elle lit `profiles`, qui a elle-même une policy.
+
+Le middleware Next.js redirige vers `/login` tout visiteur non connecté, et
+l'interface masque les boutons réservés au coach. **Ces deux protections ne
+sont que du confort.** Quelqu'un qui appellerait l'API Supabase directement
+avec la clé publique les contournerait toutes les deux. Le seul vrai rempart
+est la RLS.
+
+## Risques identifiés et traités
+
+**Élévation de privilège.** La colonne `profiles.role` décide de tous les
+droits. Si un joueur pouvait modifier sa propre ligne, il se promouvrait
+coach. Une policy RLS travaille ligne par ligne et non colonne par colonne :
+elle ne saurait pas autoriser le prénom et refuser le rôle. Aucune policy
+`update` n'est donc accordée aux joueurs sur `profiles`.
+
+**Énumération de comptes.** La page de connexion renvoie le même message,
+« Email ou mot de passe incorrect. », que l'email existe ou non. Sans cela,
+tester une liste d'adresses permettrait de savoir lesquelles ont un compte.
+
+**Secrets.** Seules l'URL du projet et la clé publique sont exposées, en
+`NEXT_PUBLIC_`, et c'est leur usage prévu — la RLS protège les données
+derrière. La clé `service_role` n'est utilisée nulle part. `.env.local` est
+ignoré par git, `.env.example` ne contient que les noms des variables.
+
+## Attaques testées
+
+À compléter après les tests croisés du J11.
+
+| Attaque | Résultat | Corrigé ? |
+|---|---|---|
