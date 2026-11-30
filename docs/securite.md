@@ -56,3 +56,4 @@ ignoré par git, `.env.example` ne contient que les noms des variables.
 
 | Attaque | Résultat | Corrigé ? |
 |---|---|---|
+| Un joueur tente d'insérer un match (simulé dans le SQL Editor avec le rôle `authenticated` et l'id d'un joueur) | Refusé : erreur 42501 `new row violates row-level security policy for table matchs`. Contre-test avec l'id du coach : accepté. | Rien à corriger : la RLS bloque |
