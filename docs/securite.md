@@ -27,7 +27,7 @@ policies explicites, une par table et par action. La fonction
 `public.is_coach()` est en `security definer` pour éviter la récursion
 infinie : elle lit `profiles`, qui a elle-même une policy.
 
-Le middleware Next.js redirige vers `/login` tout visiteur non connecté, et
+Le proxy Next.js (src/proxy.ts, anciennement middleware) redirige vers `/login` tout visiteur non connecté, et
 l'interface masque les boutons réservés au coach. **Ces deux protections ne
 sont que du confort.** Quelqu'un qui appellerait l'API Supabase directement
 avec la clé publique les contournerait toutes les deux. Le seul vrai rempart
