@@ -80,21 +80,67 @@ test("le coach crée un match, saisit des stats puis supprime le match", async (
     await expect(lienDuMatch).toBeVisible();
   });
 
-  // La première ligne de joueur (la ligne 0 est l'en-tête du tableau) :
-  // aucun nom n'est écrit en dur
-  const ligne = page.getByRole("row").nth(1);
-  const points = ligne.getByRole("textbox", { name: /^Points :/ });
-  const rebonds = ligne.getByRole("textbox", { name: /^Rebonds :/ });
-  const passes = ligne.getByRole("textbox", { name: /^Passes :/ });
+  // Les champs du premier joueur de la page : aucun nom n'est écrit en dur
+  const points = page.getByRole("textbox", { name: /^Points :/ }).first();
+  const rebonds = page.getByRole("textbox", { name: /^Rebonds :/ }).first();
+  const passes = page.getByRole("textbox", { name: /^Passes :/ }).first();
+  const ajouterPoint = page
+    .getByRole("button", { name: /^Ajouter un point à / })
+    .first();
+  const retirerPoint = page
+    .getByRole("button", { name: /^Retirer un point à / })
+    .first();
 
-  await test.step("saisir et enregistrer des stats", async () => {
+  await test.step("ouvrir le match", async () => {
     await lienDuMatch.click();
     await expect(page).toHaveURL(/\/matchs\/\d+$/);
     await expect(
       page.getByRole("heading", { name: adversaire }),
     ).toBeVisible();
+  });
 
-    await points.fill("17");
+  await test.step("ajuster avec les boutons − et +", async () => {
+    // Champ vide (pas joué) : − ne crée pas de 0, + donne 1
+    await expect(points).toHaveValue("");
+    await expect(retirerPoint).toBeDisabled();
+    await ajouterPoint.click();
+    await expect(points).toHaveValue("1");
+
+    // 0 reste une valeur, et − s'arrête là
+    await retirerPoint.click();
+    await expect(points).toHaveValue("0");
+    await expect(retirerPoint).toBeDisabled();
+
+    // Au maximum, + est bloqué
+    await points.fill("150");
+    await expect(ajouterPoint).toBeDisabled();
+
+    // Tab passe de champ en champ, sans s'arrêter sur les boutons
+    await points.press("Tab");
+    await expect(rebonds).toBeFocused();
+  });
+
+  await test.step("tenir sur un téléphone de 375 px", async () => {
+    await page.setViewportSize({ width: 375, height: 812 });
+
+    // Aucun défilement horizontal de la page
+    const largeur = await page.evaluate(
+      () => document.documentElement.scrollWidth,
+    );
+    expect(largeur).toBeLessThanOrEqual(375);
+
+    // Zones tactiles de 44 px au minimum
+    for (const cible of [retirerPoint, points, ajouterPoint]) {
+      const boite = await cible.boundingBox();
+      expect(boite?.width).toBeGreaterThanOrEqual(44);
+      expect(boite?.height).toBeGreaterThanOrEqual(44);
+    }
+  });
+
+  await test.step("saisir et enregistrer des stats", async () => {
+    // 16 au clavier, puis + : la valeur du bouton doit être enregistrée
+    await points.fill("16");
+    await ajouterPoint.click();
     await rebonds.fill("8");
     await passes.fill("5");
     await page.getByRole("button", { name: "Enregistrer" }).click();
