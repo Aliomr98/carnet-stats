@@ -50,6 +50,11 @@ tester une liste d'adresses permettrait de savoir lesquelles ont un compte.
 derrière. La clé `service_role` n'est utilisée nulle part. `.env.local` est
 ignoré par git, `.env.example` ne contient que les noms des variables.
 
+**Vue SQL et RLS.** Une vue SQL contourne la RLS par défaut :
+`security_invoker = true` + un filtre explicite, car la policy de `profiles`
+est lisible par tous. Appliqué dans la vue `stats_joueurs`
+(`supabase/migrations/0004_vues_stats.sql`).
+
 ## Attaques testées
 
 À compléter après les tests croisés du J11.
@@ -59,3 +64,6 @@ ignoré par git, `.env.example` ne contient que les noms des variables.
 | Un joueur tente d'insérer un match (simulé dans le SQL Editor avec le rôle `authenticated` et l'id d'un joueur) | Refusé : erreur 42501 `new row violates row-level security policy for table matchs`. Contre-test avec l'id du coach : accepté. | Rien à corriger : la RLS bloque |
 | Un joueur tente d'insérer une ligne dans stats (test en SQL) | Refusé : erreur 42501, refus de la RLS. | Rien à corriger : la RLS bloque |
 | Un joueur tente une suppression (delete) refusée par la RLS. Comportement de PostgreSQL, pas encore rejoué en SQL sur la base. | 0 ligne supprimée, sans erreur : l'absence d'erreur ne prouve pas que la suppression a eu lieu. | Oui : l'action `supprimerMatch` vérifie les lignes renvoyées (`.select("id")`) et affiche un message si aucune ne l'est. |
+| Un visiteur non connecté lit la vue `stats_joueurs` | Refusé : erreur 42501 `permission denied`. | Rien à corriger : le rôle `anon` n'a reçu aucun GRANT sur la vue |
+| Un joueur lit la vue `stats_joueurs` | Une seule ligne, la sienne. | Rien à corriger : le filtre `p.id = (select auth.uid())` de la vue écarte les autres joueurs |
+| Contre-test : le coach lit la vue `stats_joueurs` | Tous les joueurs. | Rien à corriger : accès prévu, ouvert par `public.is_coach()` |
