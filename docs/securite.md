@@ -57,3 +57,5 @@ ignoré par git, `.env.example` ne contient que les noms des variables.
 | Attaque | Résultat | Corrigé ? |
 |---|---|---|
 | Un joueur tente d'insérer un match (simulé dans le SQL Editor avec le rôle `authenticated` et l'id d'un joueur) | Refusé : erreur 42501 `new row violates row-level security policy for table matchs`. Contre-test avec l'id du coach : accepté. | Rien à corriger : la RLS bloque |
+| Un joueur tente d'insérer une ligne dans stats (test en SQL) | Refusé : erreur 42501, refus de la RLS. | Rien à corriger : la RLS bloque |
+| Un joueur tente une suppression (delete) refusée par la RLS. Comportement de PostgreSQL, pas encore rejoué en SQL sur la base. | 0 ligne supprimée, sans erreur : l'absence d'erreur ne prouve pas que la suppression a eu lieu. | Oui : l'action `supprimerMatch` vérifie les lignes renvoyées (`.select("id")`) et affiche un message si aucune ne l'est. |
