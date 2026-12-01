@@ -43,7 +43,9 @@
   /* Champs : label visible au-dessus, bordure #71717A, 44 px de haut, texte 16 px */
   @utility field-label { @apply mb-2 block text-sm font-medium text-muted-foreground; }
   @utility field { @apply focusable h-11 w-full rounded-[4px] border border-input bg-background px-3 text-base text-foreground; }
-  @utility field-num { @apply field text-right font-display text-lg font-semibold tabular-nums; }
+  @utility field-num { @apply field max-w-16 px-2 text-center font-display text-lg font-semibold tabular-nums; }
+  /* Boutons − et + autour d'un champ de stat : 44 × 44 px, bordure contrastée */
+  @utility btn-step { @apply focusable inline-flex size-11 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-[4px] border border-input bg-background text-xl disabled:cursor-default disabled:opacity-50; }
   @utility field-error { @apply mt-1 text-sm text-destructive; }
   @utility card { @apply rounded-[6px] border border-border bg-card p-4; }
   @utility badge { @apply inline-flex items-center rounded-[4px] bg-secondary px-2 py-0.5 text-sm font-medium text-foreground; }
@@ -325,10 +327,19 @@ function renderMatch() {
   // Vue coach : une carte par joueur, trois champs chacune
   const cards = sortedPlayers().map((p) => {
     const row = stats.find((s) => s.match_id === m.id && s.player_id === p.id);
-    const field = (key, label) => `<div>
-      <label class="field-label" for="f-${p.id}-${key}">${label}</label>
-      <input class="field-num" id="f-${p.id}-${key}" type="number" inputmode="numeric" min="0" step="1" value="${row ? row[key] : ""}" aria-describedby="e-${p.id}-${key}">
-      <p id="e-${p.id}-${key}" class="field-error" hidden>Nombre entier, 0 ou plus.</p>
+    // type="text" et non "number" : pas de flèches du navigateur, et une saisie
+    // invalide reste visible au lieu d'être lue comme un champ vide
+    const step = (key, delta, text) => `<button type="button" class="btn-step" data-step="${delta}" data-target="f-${p.id}-${key}" tabindex="-1" aria-label="${text} à ${esc(fullName(p))}">${delta > 0 ? "+" : "−"}</button>`;
+    const field = (key, label, unit) => `<div>
+      <div class="flex items-center justify-between gap-2">
+        <label class="text-sm font-medium text-muted-foreground" for="f-${p.id}-${key}">${label}</label>
+        <div class="flex gap-2">
+          ${step(key, -1, `Retirer ${unit}`)}
+          <input class="field-num" id="f-${p.id}-${key}" type="text" inputmode="numeric" autocomplete="off" value="${row ? row[key] : ""}" aria-describedby="e-${p.id}-${key}">
+          ${step(key, 1, `Ajouter ${unit}`)}
+        </div>
+      </div>
+      <p id="e-${p.id}-${key}" class="field-error text-right" hidden>Nombre entier, 0 ou plus.</p>
     </div>`;
     return `<fieldset class="card">
       <legend class="sr-only">${esc(fullName(p))}</legend>
@@ -336,7 +347,7 @@ function renderMatch() {
         <p class="font-display text-xl font-semibold" aria-hidden="true">${esc(fullName(p))}</p>
         ${row ? "" : `<span class="badge">Pas joué</span>`}
       </div>
-      <div class="grid grid-cols-3 gap-3">${field("points", "Points")}${field("rebounds", "Rebonds")}${field("assists", "Passes")}</div>
+      <div class="space-y-2">${field("points", "Points", "un point")}${field("rebounds", "Rebonds", "un rebond")}${field("assists", "Passes", "une passe")}</div>
     </fieldset>`;
   }).join("");
 
@@ -349,6 +360,16 @@ function renderMatch() {
         <p id="save-msg" class="text-sm text-muted-foreground" role="status" aria-live="polite"></p>
       </div>
     </form>`;
+  document.querySelectorAll("#stats-form .field-num").forEach(syncSteps);
+}
+
+// Active ou désactive les boutons − et + selon la valeur de leur champ
+function syncSteps(input) {
+  const raw = input.value.trim();
+  const valid = /^\d*$/.test(raw);
+  const [minus, plus] = input.parentElement.querySelectorAll("[data-step]");
+  minus.disabled = !valid || Number(raw) === 0;
+  plus.disabled = !valid;
 }
 
 function renderEquipe() {
@@ -424,7 +445,19 @@ window.addEventListener("popstate", (e) => {
 let dirty = false; // true dès qu'un champ de stats est modifié sans être enregistré
 
 document.addEventListener("input", (e) => {
-  if (e.target.closest("#stats-form")) dirty = true;
+  if (!e.target.closest("#stats-form")) return;
+  dirty = true;
+  syncSteps(e.target);
+});
+
+// Boutons − et + : depuis un champ vide (qui vaut 0), + donne 1
+document.addEventListener("click", (e) => {
+  const button = e.target.closest("[data-step]");
+  if (!button) return;
+  const input = document.getElementById(button.dataset.target);
+  input.value = String(Number(input.value.trim()) + Number(button.dataset.step));
+  // Même effet qu'une saisie au clavier : modification signalée, boutons à jour
+  input.dispatchEvent(new Event("input", { bubbles: true }));
 });
 
 // Renvoie true si on peut quitter l'écran

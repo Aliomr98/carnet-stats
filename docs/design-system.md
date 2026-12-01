@@ -161,6 +161,12 @@ couleurs (variables ci-dessus) et à quelques classes Tailwind.
 - Utilisée pour un match dans la liste (date + adversaire) et pour les
   tuiles de stat.
 - Une carte cliquable entière fait au moins 44 px de haut.
+- Carte cliquable (liste des matchs) : au survol, au focus clavier et à la
+  pression, fond `accent` et contour jaune. À la pression, elle rétrécit aussi
+  légèrement (`scale-99`, 150 ms) : au doigt, le survol n'existe pas. Seul ce
+  rétrécissement est animé, et il disparaît avec `prefers-reduced-motion`.
+- Pour un joueur, chaque carte de match porte sa ligne (« 12 points ·
+  5 rebonds · 3 passes ») ou le badge « Pas joué ».
 
 ### Champ de formulaire (`Label` + `Input`)
 - **Label toujours visible au-dessus du champ**, en Barlow 500 14 px,
@@ -168,28 +174,32 @@ couleurs (variables ci-dessus) et à quelques classes Tailwind.
 - Champ : fond `#111318`, bordure `#71717A`, hauteur 44 px (`h-11`),
   texte 16 px minimum.
 - Champs de stats : `type="text"`, `inputMode="numeric"`, valeur en Barlow
-  Condensed 600 `tabular-nums`, alignée à droite. Pas de `type="number"` :
-  une saisie invalide y est lue comme un champ vide, ce qui effacerait la
-  ligne du joueur.
+  Condensed 600 `tabular-nums`, centrée, avec du padding. Pas de
+  `type="number"` : une saisie invalide y est lue comme un champ vide, ce qui
+  effacerait la ligne du joueur. Un bouton − et un bouton + encadrent le
+  champ.
 - Erreur : message en `#F87171` juste sous le champ, jamais seulement en
   haut du formulaire, et jamais indiquée par la couleur seule.
 
-**Formulaire de saisie multi-lignes** (détail d'un match, côté coach) :
-un tableau, une ligne par joueur, colonnes Joueur, Pts, Reb, Pd. L'en-tête
-de colonne tient lieu de label visible ; chaque champ porte en plus un
-`aria-label` complet (« Points : Marie Laurent »). Champs de 64 px × 44 px,
-séparés de 8 px. Le nom passe à la ligne s'il est long, et le tableau défile
-horizontalement s'il ne tient pas. Un seul bouton Enregistrer sous le
-tableau.
+**Formulaire de saisie des stats** (détail d'un match, côté coach) : une
+carte par joueur, avec son nom en titre, puis une ligne par stat : label
+visible à gauche, bouton −, champ et bouton + à droite. Un tableau ne tient
+pas à 375 px : trois fois − champ + dépasse la largeur de l'écran. Champs de
+64 px × 44 px, boutons de 44 px × 44 px avec bordure `input`, séparés de
+8 px. Chaque champ porte un `aria-label` complet (« Points : Marie
+Laurent »), chaque bouton aussi (« Ajouter un point à Marie Laurent »). Les
+boutons sont hors de l'ordre de tabulation : au clavier, on passe de champ en
+champ et on tape la valeur. Un bouton ne vide jamais un champ : depuis un
+champ vide, + donne 1 et − est désactivé. Un seul bouton Enregistrer sous les
+cartes.
 
 ### Tableau de données (`Table`)
 - En-tête : fond `muted`, texte `#A1A1AA` en Barlow 500 14 px, majuscules.
 - Lignes séparées par `#2E333D`, hauteur de ligne au moins 44 px.
 - Colonnes chiffrées : Barlow Condensed 600, `tabular-nums`, alignées à
   droite.
-- Utilisé pour la saisie des stats d'un match, et pour le détail match par
-  match sur la fiche joueur et sur Mes stats. Sur téléphone, garder au plus
-  quatre colonnes : Joueur ou Match, Pts, Reb, Pd.
+- Utilisé pour le détail match par match sur la fiche joueur et sur Mes
+  stats. Sur téléphone, garder au plus quatre colonnes : Match, Pts, Reb, Pd.
 
 ### Badge (`Badge`)
 - Fond `#23272F`, texte clair, arrondi 4 px, Barlow 500 14 px.
@@ -211,8 +221,8 @@ tableau.
 
 Réglage `--motion 2` : quasiment aucune animation. Seulement les
 transitions de couleur au survol et au focus (150 à 200 ms) fournies par
-shadcn. Pas d'animation au défilement. `prefers-reduced-motion` est
-respecté.
+shadcn, et le léger rétrécissement d'une carte cliquable à la pression. Pas
+d'animation au défilement. `prefers-reduced-motion` est respecté.
 
 ## Icônes
 
