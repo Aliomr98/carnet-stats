@@ -117,8 +117,8 @@ standard. Pas de token personnalisé.
 | Valeur | Classe Tailwind | Usage |
 |---|---|---|
 | 4 px | `1` | Écart entre un chiffre et son unité |
-| 8 px | `2` | Écart minimum entre deux cibles tactiles, entre un label et son champ |
-| 12 px | `3` | Écart entre les trois champs d'une ligne de saisie |
+| 8 px | `2` | Écart minimum entre deux cibles tactiles (dont les champs d'une ligne de saisie), entre un label et son champ |
+| 12 px | `3` | Padding des cartes compactes |
 | 16 px | `4` | Marge latérale de page sur téléphone, padding des cartes |
 | 24 px | `6` | Écart entre deux cartes ou deux sections |
 | 32 px | `8` | Écart sous le titre de page |
@@ -158,8 +158,8 @@ couleurs (variables ci-dessus) et à quelques classes Tailwind.
 
 ### Carte (`Card`)
 - Fond `#1A1D24`, bordure `#2E333D`, arrondi 6 px, padding 16 px.
-- Utilisée pour un match dans la liste (date + adversaire) et pour un
-  joueur dans le formulaire de saisie.
+- Utilisée pour un match dans la liste (date + adversaire) et pour les
+  tuiles de stat.
 - Une carte cliquable entière fait au moins 44 px de haut.
 
 ### Champ de formulaire (`Label` + `Input`)
@@ -167,25 +167,29 @@ couleurs (variables ci-dessus) et à quelques classes Tailwind.
   couleur `#A1A1AA`. Jamais de placeholder seul.
 - Champ : fond `#111318`, bordure `#71717A`, hauteur 44 px (`h-11`),
   texte 16 px minimum.
-- Champs de stats : `type="number"`, `inputMode="numeric"`, `min="0"`,
-  valeur en Barlow Condensed 600 `tabular-nums`, alignée à droite.
+- Champs de stats : `type="text"`, `inputMode="numeric"`, valeur en Barlow
+  Condensed 600 `tabular-nums`, alignée à droite. Pas de `type="number"` :
+  une saisie invalide y est lue comme un champ vide, ce qui effacerait la
+  ligne du joueur.
 - Erreur : message en `#F87171` juste sous le champ, jamais seulement en
   haut du formulaire, et jamais indiquée par la couleur seule.
 
 **Formulaire de saisie multi-lignes** (détail d'un match, côté coach) :
-une carte par joueur, empilées verticalement. Dans chaque carte : le nom du
-joueur en titre, puis une rangée de trois champs (Points, Rebonds, Passes),
-chacun avec son label, séparés de 12 px. Sur 375 px de large, chaque champ
-fait environ 100 px × 44 px. Un seul bouton Enregistrer en bas de la page.
+un tableau, une ligne par joueur, colonnes Joueur, Pts, Reb, Pd. L'en-tête
+de colonne tient lieu de label visible ; chaque champ porte en plus un
+`aria-label` complet (« Points : Marie Laurent »). Champs de 64 px × 44 px,
+séparés de 8 px. Le nom passe à la ligne s'il est long, et le tableau défile
+horizontalement s'il ne tient pas. Un seul bouton Enregistrer sous le
+tableau.
 
 ### Tableau de données (`Table`)
 - En-tête : fond `muted`, texte `#A1A1AA` en Barlow 500 14 px, majuscules.
 - Lignes séparées par `#2E333D`, hauteur de ligne au moins 44 px.
 - Colonnes chiffrées : Barlow Condensed 600, `tabular-nums`, alignées à
   droite.
-- Utilisé pour le détail match par match sur la fiche joueur et sur Mes
-  stats. Sur téléphone, garder au plus quatre colonnes : Match, Pts,
-  Reb, Pd.
+- Utilisé pour la saisie des stats d'un match, et pour le détail match par
+  match sur la fiche joueur et sur Mes stats. Sur téléphone, garder au plus
+  quatre colonnes : Joueur ou Match, Pts, Reb, Pd.
 
 ### Badge (`Badge`)
 - Fond `#23272F`, texte clair, arrondi 4 px, Barlow 500 14 px.

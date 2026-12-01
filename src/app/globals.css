@@ -107,4 +107,14 @@
   html {
     @apply font-sans;
   }
+  /* Mouvement réduit demandé par le système : les animations (ouverture du
+     dialogue) et les transitions deviennent instantanées */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }

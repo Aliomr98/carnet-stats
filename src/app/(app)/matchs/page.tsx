@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Plus } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { formatDate } from "@/lib/date";
 import { lireRole } from "@/lib/profil";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -17,13 +18,6 @@ type Match = {
   played_on: string;
   opponent: string;
 };
-
-// played_on est une date sans heure ("2026-11-15"). new Date() la lit à minuit
-// UTC : on formate aussi en UTC, pour ne jamais afficher la veille.
-const formatDate = new Intl.DateTimeFormat("fr-FR", {
-  dateStyle: "long",
-  timeZone: "UTC",
-});
 
 export default function MatchsPage() {
   return (
@@ -87,18 +81,24 @@ async function ListeMatchs() {
     <ul className="space-y-2">
       {matchs.map((match) => (
         <li key={match.id}>
-          <Card className="ring-border">
-            <CardContent>
-              <p className="text-sm font-medium text-muted-foreground">
-                <time dateTime={match.played_on}>
-                  {formatDate.format(new Date(match.played_on))}
-                </time>
-              </p>
-              <h2 className="font-heading text-xl font-semibold wrap-break-word">
-                {match.opponent}
-              </h2>
-            </CardContent>
-          </Card>
+          {/* Toute la carte est cliquable, avec un contour visible au clavier */}
+          <Link
+            href={`/matchs/${match.id}`}
+            className="block rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          >
+            <Card className="ring-border transition-colors hover:bg-accent">
+              <CardContent>
+                <p className="text-sm font-medium text-muted-foreground">
+                  <time dateTime={match.played_on}>
+                    {formatDate(match.played_on)}
+                  </time>
+                </p>
+                <h2 className="font-heading text-xl font-semibold wrap-break-word">
+                  {match.opponent}
+                </h2>
+              </CardContent>
+            </Card>
+          </Link>
         </li>
       ))}
     </ul>
