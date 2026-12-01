@@ -24,7 +24,8 @@ On peut y faire : pour le coach, saisir ou corriger les stats de chaque
 joueur et enregistrer. Pour le joueur, consulter uniquement sa propre ligne.
 
 ### Équipe — /equipe
-On y voit : la liste des joueurs, prénom et nom.
+On y voit : la liste des joueurs, triée par nom, avec pour chacun son nombre
+de matchs joués, son total et sa moyenne de points.
 On peut y faire : ouvrir la fiche d'un joueur. Réservé au coach.
 
 ### Fiche d'un joueur — /joueurs/[id]
@@ -60,8 +61,10 @@ La barre de navigation dépend du rôle :
 
 Un visiteur non connecté qui ouvre n'importe quelle page est renvoyé vers
 /login.
-Un joueur qui tente d'ouvrir /equipe, /joueurs/[id] ou /matchs/nouveau est
-renvoyé vers /matchs.
+La racine / renvoie vers /matchs.
+Un joueur qui tente d'ouvrir /equipe ou /joueurs/[id] est renvoyé vers
+/mes-stats ; s'il tente d'ouvrir /matchs/nouveau, vers /matchs.
+Un coach qui ouvre /mes-stats est renvoyé vers /equipe.
 Ces redirections ne remplacent pas la RLS : elles rendent l'app agréable,
 la base reste le vrai rempart.
 

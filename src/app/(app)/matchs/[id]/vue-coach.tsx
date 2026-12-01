@@ -1,3 +1,4 @@
+import { nomJoueur } from "@/lib/stats";
 import { createClient } from "@/lib/supabase/server";
 import { FormulaireStats } from "./formulaire-stats";
 
@@ -52,10 +53,7 @@ export async function VueCoach({ matchId }: { matchId: number }) {
 
   const noms: Record<string, string> = {};
   for (const joueur of joueurs) {
-    // Prénom et nom peuvent être vides en base : à défaut, l'email
-    noms[joueur.id] =
-      [joueur.firstname, joueur.lastname].filter(Boolean).join(" ") ||
-      joueur.email;
+    noms[joueur.id] = nomJoueur(joueur);
   }
 
   // Valeurs de départ du formulaire : "" quand le joueur n'a pas de ligne
