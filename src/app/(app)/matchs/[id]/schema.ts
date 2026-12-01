@@ -5,6 +5,9 @@ import { z } from "zod";
 // matchs.id est un entier positif généré par la base
 export const schemaIdMatch = z.int().positive();
 
+// Bornes partagées avec les boutons − et + du formulaire
+export const maximums = { points: 150, rebounds: 50, assists: 50 } as const;
+
 // Un champ reste une chaîne, telle que saisie : "" (rien) n'est pas "0"
 function champStat(maximum: number) {
   return (
@@ -24,9 +27,9 @@ export const schemaStats = z.object({
   joueurs: z.array(
     z.object({
       player_id: z.uuid(),
-      points: champStat(150),
-      rebounds: champStat(50),
-      assists: champStat(50),
+      points: champStat(maximums.points),
+      rebounds: champStat(maximums.rebounds),
+      assists: champStat(maximums.assists),
     }),
   ),
 });

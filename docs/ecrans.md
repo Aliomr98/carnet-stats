@@ -9,7 +9,8 @@ On peut y faire : se connecter. Seul écran accessible sans compte.
 ### Liste des matchs — /matchs
 Page d'accueil après connexion.
 On y voit : les matchs de l'équipe, du plus récent au plus ancien, avec leur
-date et leur adversaire.
+date et leur adversaire. Le joueur voit en plus, sur chaque match, ses points,
+rebonds et passes, ou « Pas joué ».
 On peut y faire : ouvrir un match. Le coach voit en plus un bouton
 Nouveau match.
 

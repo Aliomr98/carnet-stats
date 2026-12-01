@@ -7,23 +7,17 @@ import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Card, CardContent } from "@/components/ui/card";
 import { enregistrerStats, type ResultatStats } from "./actions";
+import { ChampCompteur } from "./champ-compteur";
 import { schemaStats, type SaisieStats } from "./schema";
 
-// L'ordre de ce tableau est l'ordre des colonnes, donc de la tabulation
-const colonnes = [
-  { cle: "points", entete: "Pts", libelle: "Points" },
-  { cle: "rebounds", entete: "Reb", libelle: "Rebonds" },
-  { cle: "assists", entete: "Pd", libelle: "Passes" },
+// L'ordre de ce tableau est l'ordre des lignes d'une carte, donc de la
+// tabulation
+const mesures = [
+  { cle: "points", libelle: "Points", unite: "un point" },
+  { cle: "rebounds", libelle: "Rebonds", unite: "un rebond" },
+  { cle: "assists", libelle: "Passes", unite: "une passe" },
 ] as const;
 
 export function FormulaireStats({
@@ -39,10 +33,10 @@ export function FormulaireStats({
   const [enCours, demarrer] = useTransition();
   const [resultat, setResultat] = useState<ResultatStats | null>(null);
   const {
-    register,
+    control,
     handleSubmit,
     reset,
-    formState: { errors, isDirty },
+    formState: { isDirty },
   } = useForm<SaisieStats>({
     resolver: zodResolver(schemaStats),
     // values : le formulaire suit les données renvoyées par le serveur
@@ -73,72 +67,35 @@ export function FormulaireStats({
   return (
     // noValidate : les messages viennent de zod, pas des bulles du navigateur
     <form onSubmit={enregistrer} noValidate className="space-y-6">
-      {/* Champs bloqués pendant l'envoi : rien de tapé ne sera écrasé */}
-      <fieldset disabled={enCours}>
-        {/* Table défile horizontalement si l'écran est trop étroit */}
-        <Table>
-          <TableHeader className="bg-muted">
-            <TableRow>
-              <TableHead className="text-muted-foreground uppercase">
-                Joueur
-              </TableHead>
-              {colonnes.map(({ cle, entete }) => (
-                <TableHead
-                  key={cle}
-                  className="px-1 text-right text-muted-foreground uppercase"
-                >
-                  {entete}
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {saisie.joueurs.map(({ player_id }, index) => (
-              <TableRow key={player_id}>
-                <TableCell className="min-w-24 align-top whitespace-normal">
-                  {/* Même hauteur qu'un champ, pour rester aligné avec lui */}
-                  <span className="flex min-h-11 items-center text-base wrap-anywhere">
-                    {noms[player_id]}
-                  </span>
-                </TableCell>
-
-                {colonnes.map(({ cle, libelle }) => {
-                  const erreur = errors.joueurs?.[index]?.[cle]?.message;
-                  const idErreur = `${cle}-${player_id}-erreur`;
-
-                  return (
-                    <TableCell
-                      key={cle}
-                      className="w-18 px-1 text-right align-top whitespace-normal"
-                    >
-                      {/* type="text" : une saisie invalide reste visible et
-                          signalée, au lieu d'être lue comme un champ vide */}
-                      <Input
-                        {...register(`joueurs.${index}.${cle}`)}
-                        type="text"
-                        inputMode="numeric"
-                        autoComplete="off"
-                        aria-label={`${libelle} : ${noms[player_id]}`}
-                        aria-invalid={erreur ? true : undefined}
-                        aria-describedby={erreur ? idErreur : undefined}
-                        className="h-11 w-16 text-right font-heading text-lg font-semibold tabular-nums md:text-lg"
-                      />
-                      {erreur && (
-                        <p
-                          id={idErreur}
-                          role="alert"
-                          className="mt-1 text-sm text-destructive"
-                        >
-                          {erreur}
-                        </p>
-                      )}
-                    </TableCell>
-                  );
-                })}
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+      {/* Champs et boutons bloqués pendant l'envoi : rien de tapé ne sera
+          écrasé */}
+      <fieldset disabled={enCours} className="space-y-3">
+        {/* Une carte par joueur : trois champs et leurs boutons ne tiennent pas
+            côte à côte sur un téléphone */}
+        {saisie.joueurs.map(({ player_id }, index) => (
+          <Card key={player_id}>
+            <CardContent>
+              {/* fieldset + legend : les lecteurs d'écran annoncent le joueur */}
+              <fieldset>
+                <legend className="mb-3 font-heading text-xl font-semibold wrap-anywhere">
+                  {noms[player_id]}
+                </legend>
+                <div className="space-y-2">
+                  {mesures.map((mesure) => (
+                    <ChampCompteur
+                      key={mesure.cle}
+                      control={control}
+                      index={index}
+                      playerId={player_id}
+                      nom={noms[player_id]}
+                      {...mesure}
+                    />
+                  ))}
+                </div>
+              </fieldset>
+            </CardContent>
+          </Card>
+        ))}
       </fieldset>
 
       <p className="text-sm text-muted-foreground">
