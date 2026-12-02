@@ -88,7 +88,8 @@ une couleur plus sombre.
 | Texte courant, labels, boutons | Barlow | 400 et 500 |
 
 Chargement avec `next/font/google` (Barlow Condensed et Barlow), qui expose
-deux variables CSS reliées aux familles `font-display` et `font-sans`.
+deux variables CSS reliées aux familles `font-heading` (alias
+`font-display`) et `font-sans`.
 
 | Rôle | Taille | Police | Exemple |
 |---|---|---|---|
@@ -151,15 +152,19 @@ couleurs (variables ci-dessus) et à quelques classes Tailwind.
   Barlow 500, hauteur 44 px (`h-11`). Un seul par écran : Enregistrer,
   Se connecter, Nouveau match.
 - **Secondaire** (`variant="secondary"`) : fond `#23272F`, texte clair.
-- **Discret** (`variant="ghost"`) : sans fond, pour Déconnexion.
-- Pendant l'enregistrement : bouton désactivé, texte « Enregistrement… »,
-  pour éviter le double envoi.
+- **Discret** (`variant="ghost"`) : sans fond, pour les liens de navigation et
+  Déconnexion.
+- **Suppression** (`variant="destructive"`) : texte `#F87171`, pour Supprimer
+  le match et sa confirmation.
+- **Contour** (`variant="outline"`) : les boutons − et + de la saisie.
+- Pendant l'envoi : bouton désactivé, texte « Enregistrement… »,
+  « Connexion… » ou « Suppression… », pour éviter le double envoi.
 - Focus clavier : contour jaune `ring`, jamais supprimé.
 
 ### Carte (`Card`)
 - Fond `#1A1D24`, bordure `#2E333D`, arrondi 6 px, padding 16 px.
-- Utilisée pour un match dans la liste (date + adversaire) et pour les
-  tuiles de stat.
+- Utilisée pour un match dans la liste (date + adversaire), un joueur dans
+  l'écran Équipe, la saisie d'un joueur et les tuiles de stat.
 - Une carte cliquable entière fait au moins 44 px de haut.
 - Carte cliquable (liste des matchs) : au survol, au focus clavier et à la
   pression, fond `accent` et contour jaune. À la pression, elle rétrécit aussi
@@ -194,7 +199,7 @@ champ vide, + donne 1 et − est désactivé. Un seul bouton Enregistrer sous le
 cartes.
 
 ### Tableau de données (`Table`)
-- En-tête : fond `muted`, texte `#A1A1AA` en Barlow 500 14 px, majuscules.
+- En-tête : fond `muted`, texte `#A1A1AA` en Barlow 500 16 px, majuscules.
 - Lignes séparées par `#2E333D`, hauteur de ligne au moins 44 px.
 - Colonnes chiffrées : Barlow Condensed 600, `tabular-nums`, alignées à
   droite.
@@ -203,12 +208,12 @@ cartes.
 
 ### Badge (`Badge`)
 - Fond `#23272F`, texte clair, arrondi 4 px, Barlow 500 14 px.
-- Usage : afficher le rôle (Coach) ou « Pas joué ». Ce n'est pas une cible
-  tactile.
+- Usage : « Pas joué ». Ce n'est pas une cible tactile.
 
 ### Tuile de stat (`Card` avec une mise en forme dédiée)
 - C'est l'élément qui écrase visuellement tout le reste.
-- Fond `#1A1D24`, arrondi 6 px, padding 16 px.
+- Fond `#1A1D24`, arrondi 6 px, padding 16 px en hauteur ; sur les côtés
+  8 px sur téléphone, 16 px au-delà.
 - Label en haut : Barlow 500 14 px, majuscules, `#A1A1AA` (« POINTS »).
 - Valeur : Barlow Condensed 700, 48 px, jaune `#FBBF24`, `tabular-nums`.
 - Sous-valeur facultative : moyenne par match, Barlow 400 14 px,
@@ -216,13 +221,15 @@ cartes.
 - Fiche joueur et Mes stats : une rangée de trois tuiles (points,
   rebonds, passes) en grille, avec 8 px d'écart. Le nombre de matchs joués
   est affiché au-dessus.
+- Détail d'un match, côté joueur : la même rangée, sans sous-valeur.
 
 ## Mouvement
 
 Réglage `--motion 2` : quasiment aucune animation. Seulement les
 transitions de couleur au survol et au focus (150 à 200 ms) fournies par
-shadcn, et le léger rétrécissement d'une carte cliquable à la pression. Pas
-d'animation au défilement. `prefers-reduced-motion` est respecté.
+shadcn, le léger rétrécissement d'une carte cliquable à la pression, le
+décalage de 1 px d'un bouton pressé et l'ouverture en fondu du dialogue de
+suppression (100 ms). Pas d'animation au défilement. `prefers-reduced-motion` est respecté.
 
 ## Icônes
 

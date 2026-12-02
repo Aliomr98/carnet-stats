@@ -57,8 +57,6 @@ est lisible par tous. Appliqué dans la vue `stats_joueurs`
 
 ## Attaques testées
 
-À compléter après les tests croisés du J11.
-
 | Attaque | Résultat | Corrigé ? |
 |---|---|---|
 | Un joueur tente d'insérer un match (simulé dans le SQL Editor avec le rôle `authenticated` et l'id d'un joueur) | Refusé : erreur 42501 `new row violates row-level security policy for table matchs`. Contre-test avec l'id du coach : accepté. | Rien à corriger : la RLS bloque |
@@ -67,3 +65,10 @@ est lisible par tous. Appliqué dans la vue `stats_joueurs`
 | Un visiteur non connecté lit la vue `stats_joueurs` | Refusé : erreur 42501 `permission denied`. | Rien à corriger : le rôle `anon` n'a reçu aucun GRANT sur la vue |
 | Un joueur lit la vue `stats_joueurs` | Une seule ligne, la sienne. | Rien à corriger : le filtre `p.id = (select auth.uid())` de la vue écarte les autres joueurs |
 | Contre-test : le coach lit la vue `stats_joueurs` | Tous les joueurs. | Rien à corriger : accès prévu, ouvert par `public.is_coach()` |
+| **PROD, 02/12/2026** : un joueur (compte de démo) tente d'insérer un match | Refusé : erreur 42501. | Rien à corriger : la RLS bloque |
+| **PROD, 02/12/2026** : un joueur (compte de démo) lit la vue `stats_joueurs` | Une seule ligne, la sienne. | Rien à corriger : la vue filtre sur la personne connectée |
+| **PROD, 02/12/2026** : un visiteur non connecté lit la vue `stats_joueurs` | Refusé : `permission denied`. | Rien à corriger : le rôle `anon` n'a aucun GRANT sur la vue |
+
+Les lignes marquées **PROD** ont été testées sur la base de production
+(`carnet-stats-prod`). Les migrations 0001 à 0004 de `supabase/migrations/`
+y ont été rejouées dans l'ordre.
