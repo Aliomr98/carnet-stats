@@ -107,6 +107,11 @@
   html {
     @apply font-sans;
   }
+  /* Tailwind v4 ne met plus la main sur les boutons. Un bouton désactivé est
+     exclu : il garde le curseur par défaut. */
+  button:not(:disabled) {
+    @apply cursor-pointer;
+  }
   /* Mouvement réduit demandé par le système : les animations (ouverture du
      dialogue) et les transitions deviennent instantanées */
   @media (prefers-reduced-motion: reduce) {
