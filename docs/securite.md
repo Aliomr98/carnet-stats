@@ -57,8 +57,6 @@ est lisible par tous. Appliqué dans la vue `stats_joueurs`
 
 ## Attaques testées
 
-À compléter après les tests croisés du J11.
-
 | Attaque | Résultat | Corrigé ? |
 |---|---|---|
 | Un joueur tente d'insérer un match (simulé dans le SQL Editor avec le rôle `authenticated` et l'id d'un joueur) | Refusé : erreur 42501 `new row violates row-level security policy for table matchs`. Contre-test avec l'id du coach : accepté. | Rien à corriger : la RLS bloque |
