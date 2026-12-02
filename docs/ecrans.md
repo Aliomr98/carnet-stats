@@ -19,10 +19,14 @@ On y voit : un champ date, un champ adversaire, un bouton Enregistrer.
 On peut y faire : créer un match. Réservé au coach.
 
 ### Détail d'un match — /matchs/[id]
-On y voit : la date et l'adversaire, puis la liste des joueurs de l'équipe
-avec, pour chacun, ses points, rebonds et passes sur ce match.
+On y voit : la date et l'adversaire. Le coach voit ensuite une carte par
+joueur de l'équipe, avec ses points, rebonds et passes (champs et boutons − et
++). Le joueur voit trois tuiles avec ses propres chiffres, ou « Tu n'as pas
+joué ce match. »
 On peut y faire : pour le coach, saisir ou corriger les stats de chaque
-joueur et enregistrer. Pour le joueur, consulter uniquement sa propre ligne.
+joueur et enregistrer, ou supprimer le match après confirmation. Pour le
+joueur, consulter uniquement.
+Un match qui n'existe pas affiche « Match introuvable ».
 
 ### Équipe — /equipe
 On y voit : la liste des joueurs, triée par nom, avec pour chacun son nombre
@@ -31,7 +35,9 @@ On peut y faire : ouvrir la fiche d'un joueur. Réservé au coach.
 
 ### Fiche d'un joueur — /joueurs/[id]
 On y voit : le nom du joueur, le nombre de matchs joués, ses totaux et ses
-moyennes de points, rebonds et passes, puis le détail match par match.
+moyennes de points, rebonds et passes, puis le détail match par match. Sans
+match joué, un message remplace les totaux et le détail. Un joueur qui
+n'existe pas affiche « Joueur introuvable ».
 On peut y faire : rien, écran de consultation. Réservé au coach.
 
 ### Mes stats — /mes-stats
@@ -44,15 +50,16 @@ On peut y faire : rien, écran de consultation.
 
 ### Le coach saisit les stats après un match
 Connexion → liste des matchs → Nouveau match → saisie de la date et de
-l'adversaire → enregistrement → détail du match → saisie des stats de chaque
-joueur → enregistrement.
+l'adversaire → enregistrement → retour à la liste des matchs → clic sur le
+match → saisie des stats de chaque joueur → enregistrement.
 
 ### Le coach suit la progression d'un joueur
 Connexion → liste des matchs → Équipe → clic sur un joueur → fiche du joueur
 avec ses totaux, ses moyennes et le détail match par match.
 
 ### Le joueur consulte ses stats
-Connexion → Mes stats → ses totaux, ses moyennes et le détail match par match.
+Connexion → liste des matchs → Mes stats → ses totaux, ses moyennes et le
+détail match par match.
 
 ## Navigation et accès
 
@@ -63,6 +70,8 @@ La barre de navigation dépend du rôle :
 Un visiteur non connecté qui ouvre n'importe quelle page est renvoyé vers
 /login.
 La racine / renvoie vers /matchs.
+Une personne déjà connectée qui ouvre /login est renvoyée vers /matchs.
+Après la connexion, on arrive sur /matchs ; après la déconnexion, sur /login.
 Un joueur qui tente d'ouvrir /equipe ou /joueurs/[id] est renvoyé vers
 /mes-stats ; s'il tente d'ouvrir /matchs/nouveau, vers /matchs.
 Un coach qui ouvre /mes-stats est renvoyé vers /equipe.
