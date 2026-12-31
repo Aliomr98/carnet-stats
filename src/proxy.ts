@@ -5,6 +5,13 @@ import { NextResponse, type NextRequest } from "next/server";
 // chaque page. Il rafraîchit la session Supabase et renvoie vers /login
 // tout visiteur non connecté. C'est du confort : la RLS reste le rempart.
 export async function proxy(request: NextRequest) {
+  // Démo publique : /demo et ses sous-pages seulement (pas /demonstration).
+  // On sort avant de créer le client Supabase : la démo n'en appelle aucun.
+  const chemin = request.nextUrl.pathname;
+  if (chemin === "/demo" || chemin.startsWith("/demo/")) {
+    return NextResponse.next();
+  }
+
   // Réponse par défaut : on laisse passer la requête
   let response = NextResponse.next({ request });
   // En-têtes anti-cache de Supabase, à reporter aussi sur une redirection

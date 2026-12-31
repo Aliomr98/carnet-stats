@@ -33,6 +33,15 @@ sont que du confort.** Quelqu'un qui appellerait l'API Supabase directement
 avec la clé publique les contournerait toutes les deux. Le seul vrai rempart
 est la RLS.
 
+**Démo publique.** `/demo` et ses sous-pages sont ouvertes sans compte, et
+rien d'autre. Le proxy les laisse passer avant même de créer le client
+Supabase : la démo n'appelle jamais la base, ni en lecture ni en écriture. Ses
+données sont inventées et écrites dans le code (`src/lib/demo/donnees.ts`) ;
+les modifications restent dans la page et disparaissent au rechargement. Elle
+n'ouvre donc aucun accès aux vraies données. Un test (`e2e/demo.spec.ts`)
+vérifie que `/matchs`, `/equipe` et `/mes-stats` renvoient toujours vers
+`/login`.
+
 ## Risques identifiés et traités
 
 **Élévation de privilège.** La colonne `profiles.role` décide de tous les

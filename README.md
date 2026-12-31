@@ -5,6 +5,9 @@ stats de ses joueurs match par match ; chaque joueur consulte les siennes.
 
 Production : <https://carnet-stats-seven.vercel.app>
 
+Démo sans compte : `/demo` (données fictives, rien n'est enregistré, aucun
+appel à Supabase).
+
 Stack : Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui, Supabase.
 
 ## Lancer le projet
