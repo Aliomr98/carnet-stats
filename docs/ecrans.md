@@ -4,7 +4,23 @@
 
 ### Connexion — /login
 On y voit : un champ email, un champ mot de passe, un bouton Se connecter.
-On peut y faire : se connecter. Seul écran accessible sans compte.
+On peut y faire : se connecter, ou ouvrir la démo (lien « Voir la démo sans
+compte »). Avec la démo, seul écran accessible sans compte.
+
+### Démo publique — /demo
+Pour les visiteurs sans compte. Données inventées (une équipe, 8 joueurs,
+6 matchs), rangées dans `src/lib/demo/donnees.ts` : la démo n'appelle jamais
+Supabase. Un bandeau rappelle que rien n'est enregistré.
+On y voit : un choix « Vue coach » / « Vue joueur ».
+- Vue coach : la liste des matchs (/demo), le détail d'un match avec la saisie
+  des stats (/demo/matchs/[id]), l'équipe (/demo/equipe) et la fiche d'un joueur
+  (/demo/joueurs/[id]).
+- Vue joueur : la liste des matchs avec ses stats et « Pas joué », le détail
+  d'un match, et ses totaux, moyennes et détail par match (/demo/mes-stats), pour
+  un joueur fixe.
+On peut y faire : modifier des stats avec les boutons − et +. Les changements
+suivent la navigation dans la démo et disparaissent au rechargement. Pas de
+création ni de suppression de match.
 
 ### Liste des matchs — /matchs
 Page d'accueil après connexion.
@@ -68,7 +84,7 @@ La barre de navigation dépend du rôle :
 - joueur : Matchs, Mes stats, Déconnexion
 
 Un visiteur non connecté qui ouvre n'importe quelle page est renvoyé vers
-/login.
+/login, sauf /demo et ses sous-pages.
 La racine / renvoie vers /matchs.
 Une personne déjà connectée qui ouvre /login est renvoyée vers /matchs.
 Après la connexion, on arrive sur /matchs ; après la déconnexion, sur /login.
